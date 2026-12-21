@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Study pairs trading with daily NSE prices or your own data. Compare cointegration, signal timing and returns on a held-out sample."
+    />
+    <title>Pairwise — Pairs trading research</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script src="market.js" defer></script>
+    <script src="statistics.js" defer></script>
+    <script src="engine.js" defer></script>
+    <script src="charts.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <noscript>Enable JavaScript to run this local pairs trading workspace.</noscript>
+    <header class="top">
+      <div class="shell nav">
+        <a href="./index.html" class="brand"
+          ><img src="mark.svg" width="36" height="32" alt="" />Pairwise</a
+        >
+        <div class="navline"></div>
+        <nav aria-label="Main">
+          <button id="workspace" aria-current="page"><i data-i="grid"></i>Workspace</button>
+          <button id="saved"><i data-i="bookmark"></i>Saved runs<span id="saveCount"></span></button>
+          <button id="method"><i data-i="book"></i>Methodology</button>
+        </nav>
+        <div class="tools">
+          <button id="import" class="btn"><i data-i="upload"></i>Import CSV</button>
+          <button id="theme" class="square" aria-label="Switch to dark theme" title="Switch theme">
+            <i data-i="moon"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <h1 class="sr">Pairs trading workspace</h1>
+      <section class="pairbar" aria-label="Stocks and date range">
+        <div class="legs">
+          <button id="legA" class="leg" aria-haspopup="dialog"></button>
+          <button id="swap" class="square" title="Swap the regression order" aria-label="Swap stocks">
+            <i data-i="swap"></i>
+          </button>
+          <button id="legB" class="leg" aria-haspopup="dialog"></button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="dates">
+            <i data-i="calendar"></i><span></span><i data-i="down"></i>
+          </button>
+          <button class="btn" id="save" aria-label="Save run" title="Save this run">
+            <i data-i="bookmark"></i><span>Save run</span>
+          </button>
+          <button class="btn" id="export" aria-label="Export results">
+            <i data-i="download"></i><span>Export</span><i data-i="down"></i>
+          </button>
+        </div>
+      </section>
+      <div id="sourceNote" hidden></div>
+      <div class="layout">
+        <div class="primary">
+          <section id="metrics" class="card" aria-label="Performance metrics"></section>
+          <section id="chartCard" class="card" aria-label="Interactive backtest chart">
+            <div class="chartNav">
+              <div id="views" class="tabs" aria-label="Chart type"></div>
+              <div class="picker smallViews">
+                <select id="smallView" aria-label="Chart type"></select
+                ><i data-i="down"></i>
+              </div>
+              <div class="chartButtons">
+                <button class="square" id="expand" aria-label="Expand chart" title="Expand chart">
+                  <i data-i="expand"></i>
+                </button>
+              </div>
+            </div>
+            <div class="plotHeader">
+              <div class="scope">
+                <select aria-label="Performance sample" id="sample">
+                  <option value="test">Out-of-sample</option>
+                  <option value="train">In-sample</option>
+                </select>
+                <i data-i="down"></i>
+              </div>
+              <div id="ranges" aria-label="Visible chart range"></div>
+            </div>
+            <div
+              id="plot"
+              tabindex="0"
+              role="group"
+              aria-label="Chart. Use left and right arrow keys to examine sessions."
+            >
+              <div id="drawing"></div>
+              <div id="cursor" hidden></div>
+              <div id="hover" hidden></div>
+            </div>
+            <div id="legend" aria-label="Chart legend"></div>
+          </section>
+        </div>
+        <aside class="card settings">
+          <div class="cardhead">
+            <h2><i data-i="tune"></i>Strategy settings</h2>
+            <button id="reset" class="textbtn"><i data-i="reset"></i>Reset</button>
+          </div>
+          <form id="strategy">
+            <div class="fieldblock" id="lookbacks"></div>
+            <div class="fieldblock" id="rules"></div>
+            <div class="fieldblock" id="sizing">
+              <div class="row">
+                <label for="size"
+                  >Position sizing
+                  <button
+                    class="help"
+                    type="button"
+                    data-tip="sizing"
+                    aria-label="About position sizing"
+                  ></button
+                ></label>
+                <div class="picker">
+                  <select id="size" name="sizing">
+                    <option value="equal">Equal value</option>
+                    <option value="beta">Rolling beta</option></select
+                  ><i data-i="down"></i>
+                </div>
+              </div>
+            </div>
+            <div class="split">
+              <div class="row">
+                <label for="train"
+                  >Train / test split
+                  <button
+                    type="button"
+                    class="help"
+                    data-tip="split"
+                    aria-label="About the train test split"
+                  ></button></label
+                ><output for="train" id="trainValue"></output>
+              </div>
+              <input
+                type="range"
+                min="50"
+                max="85"
+                step="5"
+                id="train"
+                name="train"
+                aria-label="Training percentage"
+              />
+            </div>
+            <p class="error" id="formError" role="alert" hidden></p>
+            <button type="submit" class="btn run" id="run">
+              <i data-i="play"></i><span>Run backtest</span>
+            </button>
+          </form>
+        </aside>
+      </div>
+      <div class="layout below">
+        <section id="tests" class="card"></section>
+        <section id="details" class="card"></section>
+      </div>
+      <section class="card section" id="stability"></section>
+      <section class="card section" id="ledger"></section>
+      <footer>
+        <span id="provenance"></span>
+        <span>Research only · Simulated trades</span>
+      </footer>
+    </main>
+    <dialog id="dialog" aria-labelledby="modalTitle"><div id="dialogInner"></div></dialog>
+    <div id="hint" role="tooltip" hidden></div>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
